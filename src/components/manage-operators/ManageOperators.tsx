@@ -1,4 +1,4 @@
-import { Calendar, Eye, Plus, Search } from "lucide-react";
+import { Calendar, Eye, Plus, Search, MessageSquare, User } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -11,6 +11,13 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "../../components/ui/sheet";
+import {
   Table,
   TableBody,
   TableCell,
@@ -19,6 +26,7 @@ import {
   TableRow,
 } from "../../components/ui/table";
 import { Checkbox } from "../ui/checkbox";
+import { ScrollArea } from "../ui/scroll-area";
 
 // Define types
 interface Operator {
@@ -29,6 +37,10 @@ interface Operator {
   status: "Verified" | "Pending" | "Rejected";
   aircraftListed: number;
   joinedOn: string;
+  email: string;
+  phone: string;
+  languages: string;
+  timezone: string;
 }
 
 const operators: Operator[] = [
@@ -40,6 +52,10 @@ const operators: Operator[] = [
     status: "Verified",
     aircraftListed: 12,
     joinedOn: "Jan 10, 2024",
+    email: "operations@jetops.com",
+    phone: "+1 (555) 123-4567",
+    languages: "English, Spanish",
+    timezone: "EST",
   },
   {
     id: "SH-001",
@@ -49,6 +65,10 @@ const operators: Operator[] = [
     status: "Pending",
     aircraftListed: 3,
     joinedOn: "Feb 2, 2024",
+    email: "contact@skyheli.com",
+    phone: "+55 (11) 9876-5432",
+    languages: "Portuguese, English",
+    timezone: "BRT",
   },
   {
     id: "AL-001",
@@ -58,6 +78,10 @@ const operators: Operator[] = [
     status: "Verified",
     aircraftListed: 5,
     joinedOn: "Dec 15, 2023",
+    email: "info@aerolux.ch",
+    phone: "+41 44 123 4567",
+    languages: "German, English, French",
+    timezone: "CET",
   },
 ];
 
@@ -69,9 +93,13 @@ export default function ManageOperators() {
   const [regionFilter, setRegionFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [dateFilter, setDateFilter] = useState("");
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [selectedOperator, setSelectedOperator] = useState<Operator | null>(
+    null
+  );
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
       setSelectedOperators(new Set(operators.map((o) => o.id)));
     } else {
       setSelectedOperators(new Set());
@@ -90,13 +118,102 @@ export default function ManageOperators() {
 
   const isAnySelected = selectedOperators.size > 0;
 
+  // Filter operators
+  const getFilteredOperators = () => {
+    let filtered = operators;
+
+    // Apply search filter
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (operator) =>
+          operator.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          operator.companyName
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          operator.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          operator.id.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Apply region filter
+    if (regionFilter !== "All") {
+      filtered = filtered.filter((operator) => {
+        const location = operator.location.toLowerCase();
+        if (regionFilter === "North America") {
+          return (
+            location.includes("usa") ||
+            location.includes("canada") ||
+            location.includes("mexico")
+          );
+        } else if (regionFilter === "South America") {
+          return (
+            location.includes("br") ||
+            location.includes("argentina") ||
+            location.includes("chile")
+          );
+        } else if (regionFilter === "Europe") {
+          return (
+            location.includes("ch") ||
+            location.includes("uk") ||
+            location.includes("france")
+          );
+        } else if (regionFilter === "Asia") {
+          return (
+            location.includes("jp") ||
+            location.includes("cn") ||
+            location.includes("sg")
+          );
+        } else if (regionFilter === "Africa") {
+          return (
+            location.includes("za") ||
+            location.includes("ng") ||
+            location.includes("eg")
+          );
+        } else if (regionFilter === "Oceania") {
+          return location.includes("au") || location.includes("nz");
+        }
+        return true;
+      });
+    }
+
+    // Apply status filter
+    if (statusFilter !== "All") {
+      filtered = filtered.filter(
+        (operator) => operator.status === statusFilter
+      );
+    }
+
+    return filtered;
+  };
+
+  const filteredOperators = getFilteredOperators();
+
+  const handleViewOperator = (operator: Operator) => {
+    setSelectedOperator(operator);
+    setIsSheetOpen(true);
+  };
+
   return (
     <div className="space-y-6  min-h-screen">
-      <div>
-        <h1 className="text-3xl font-bold">Manage Operators</h1>
-        <p className="text-muted-foreground">
-          View and manage all registered operators
-        </p>
+      <div className="flex justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Manage Operators</h1>
+          <p className="text-muted-foreground">
+            View and manage all registered operators
+          </p>
+        </div>
+        <div className="flex justify-end gap-3 mt-4 ">
+          <Button
+            variant="outline"
+            disabled={!isAnySelected}
+            className="cursor-pointer h-9"
+          >
+            Export List
+          </Button>
+          <Button className="cursor-pointer bg-primaryColor hover:bg-primaryColor/90 h-9">
+            <Plus className="w-4 h-4 mr-1" /> Add New Operator
+          </Button>
+        </div>
       </div>
 
       {/* Stats Cards */}
@@ -164,7 +281,17 @@ export default function ManageOperators() {
               onChange={(e) => setDateFilter(e.target.value)}
             />
           </div>
-          <Button variant="outline" size="sm" className="px-3 py-1">
+          <Button
+            variant="outline"
+            size="sm"
+            className="px-3 py-1 cursor-pointer"
+            onClick={() => {
+              setSearchTerm("");
+              setRegionFilter("All");
+              setStatusFilter("All");
+              setDateFilter("");
+            }}
+          >
             Reset Filters
           </Button>
         </div>
@@ -178,10 +305,13 @@ export default function ManageOperators() {
               <TableHead className="w-4">
                 <Checkbox
                   checked={
-                    selectedOperators.size === operators.length &&
-                    operators.length > 0
+                    selectedOperators.size === filteredOperators.length &&
+                    filteredOperators.length > 0
                   }
-                  onCheckedChange={handleSelectAll}
+                  onCheckedChange={(checked) =>
+                    handleSelectAll(checked as boolean)
+                  }
+                  className="cursor-pointer"
                 />
               </TableHead>
               <TableHead>Operator</TableHead>
@@ -194,12 +324,13 @@ export default function ManageOperators() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {operators.map((operator) => (
+            {filteredOperators.map((operator) => (
               <TableRow key={operator.id}>
                 <TableCell>
                   <Checkbox
                     checked={selectedOperators.has(operator.id)}
                     onCheckedChange={() => handleSelectOperator(operator.id)}
+                    className="cursor-pointer"
                   />
                 </TableCell>
                 <TableCell className="flex items-center gap-2">
@@ -229,13 +360,18 @@ export default function ManageOperators() {
                 <TableCell>{operator.aircraftListed}</TableCell>
                 <TableCell>{operator.joinedOn}</TableCell>
                 <TableCell className="flex gap-1">
-                  <Button variant="outline" size="sm" className="gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1 cursor-pointer"
+                    onClick={() => handleViewOperator(operator)}
+                  >
                     <Eye className="w-4 h-4" /> View
                   </Button>
                   {operator.status === "Pending" && (
                     <Button
                       size="sm"
-                      className="gap-1 bg-blue-700 hover:bg-blue-800 text-white"
+                      className="gap-1 bg-primaryColor hover:bg-primaryColor/90 text-white cursor-pointer"
                     >
                       Approve
                     </Button>
@@ -247,13 +383,128 @@ export default function ManageOperators() {
         </Table>
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex justify-end gap-3 mt-4">
-        <Button variant="outline">Export List</Button>
-        <Button>
-          <Plus className="w-4 h-4 mr-1" /> Add New Operator
-        </Button>
-      </div>
+      {/* Operator Details Sheet */}
+      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+        <SheetContent side="right" className="w-[600px] sm:w-[700px] gap-0">
+          <SheetHeader className="">
+            <SheetTitle className="text-2xl font-bold">
+              Operator Details
+            </SheetTitle>
+            <SheetDescription>
+              {selectedOperator &&
+                `${selectedOperator.name} (${selectedOperator.id})`}
+            </SheetDescription>
+          </SheetHeader>
+
+          {selectedOperator && (
+            <ScrollArea className="h-[calc(100vh-100px)]">
+              <div className="space-y-6 px-5 pb-5">
+                {/* Operator Overview */}
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-lg bg-gray-100 flex items-center justify-center">
+                    <User className="w-8 h-8 text-gray-400" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-bold">
+                      {selectedOperator.name}
+                    </h3>
+                    <p className="text-gray-500">
+                      {selectedOperator.companyName}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Contact Information */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Contact Information</h3>
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-sm text-gray-500">Email</p>
+                      <p className="font-bold text-lg">
+                        {selectedOperator.email}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Phone</p>
+                      <p className="font-bold text-lg">
+                        {selectedOperator.phone}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Location</p>
+                      <p className="font-bold text-lg">
+                        {selectedOperator.location}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Additional Details */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Additional Details</h3>
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-sm text-gray-500">Languages</p>
+                      <p className="font-bold text-lg">
+                        {selectedOperator.languages}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Timezone</p>
+                      <p className="font-bold text-lg">
+                        {selectedOperator.timezone}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-gray-500">Aircraft Listed</p>
+                      <p className="font-bold text-lg">
+                        {selectedOperator.aircraftListed} aircraft
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Documents */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Documents</h3>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <span className="text-sm">Certificate</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <span className="text-sm">Insurance</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <span className="text-sm">Safety Audit</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Admin Notes */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Admin Notes</h3>
+                  <textarea
+                    placeholder="Add notes about this operator..."
+                    className="w-full min-h-[100px] p-3 border border-gray-300 rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+
+                {/* Action Buttons */}
+                <div className="flex gap-3 pt-4">
+                  <Button className="flex-1 gap-2">Update Status</Button>
+                  <Button variant="outline" className="flex-1 gap-2">
+                    <MessageSquare className="w-4 h-4" />
+                    Message Operator
+                  </Button>
+                </div>
+              </div>
+            </ScrollArea>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
