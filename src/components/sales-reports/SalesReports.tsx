@@ -32,6 +32,10 @@ import {
   Clock,
   Calendar,
 } from "lucide-react";
+import BarChartComponent from "./BarChart";
+import LineChartComponent from "./LineChart";
+import PieChartComponent from "./PieChart";
+import AreaChartComponent from "./AreaChart";
 
 // Define types
 interface Customer {
@@ -148,15 +152,25 @@ const bookings: Booking[] = [
   },
 ];
 
+const aircraftTypeData = [
+  { name: "Heavy Jets", value: 58450, percentage: 45.5 },
+  { name: "Midsize Jets", value: 32112, percentage: 25 },
+  { name: "Light Jets", value: 25690, percentage: 20 },
+  { name: "Turboprops", value: 12198, percentage: 9.5 },
+];
+
+const COLORS = ["#1e3a8a", "#3b82f6", "#60a5fa", "#93c5fd"];
+
 export default function SalesReports() {
   const [dateRange, setDateRange] = useState("Tue Apr 01 2025");
   const [endDate, setEndDate] = useState("Wed Apr 30 2025");
   const [timeFrame, setTimeFrame] = useState("Monthly");
+  const [chartType, setChartType] = useState("Line Chart");
 
   return (
     <div className="space-y-6  min-h-screen">
       <div>
-        <h1 className="text-3xl font-bold">Sales Reports</h1>
+        <h1 className="text-3xl font-bold"> </h1>
         <p className="text-muted-foreground">
           Track business performance and revenue metrics
         </p>
@@ -264,42 +278,36 @@ export default function SalesReports() {
         {/* Revenue Trend Chart */}
         <Card className="border">
           <CardHeader>
-            <CardTitle>Revenue Trend</CardTitle>
-            <p className="text-sm text-gray-500">Monthly revenue for 2025</p>
+            <div className="flex justify-between items-start">
+              <div>
+                <CardTitle>Revenue Trend</CardTitle>
+                <p className="text-sm text-gray-500">
+                  Monthly revenue for 2025
+                </p>
+              </div>
+              <Select value={chartType} onValueChange={setChartType}>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Line Chart">Line Chart</SelectItem>
+                  <SelectItem value="Bar Chart">Bar Chart</SelectItem>
+                  <SelectItem value="Area Chart">Area Chart</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="h-64 bg-gray-100 rounded-lg flex items-center justify-center relative">
-              <svg viewBox="0 0 400 100" className="w-full h-full">
-                <defs>
-                  <linearGradient id="grad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.3" />
-                    <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <polyline
-                  fill="none"
-                  stroke="#3b82f6"
-                  strokeWidth="2"
-                  points="0,80 80,70 160,60 240,30 320,90 400,90"
-                />
-                <polygon
-                  fill="url(#grad)"
-                  points="0,80 80,70 160,60 240,30 320,90 400,90 400,100 0,100"
-                />
-                <circle cx="0" cy="80" r="3" fill="#3b82f6" />
-                <circle cx="80" cy="70" r="3" fill="#3b82f6" />
-                <circle cx="160" cy="60" r="3" fill="#3b82f6" />
-                <circle cx="240" cy="30" r="3" fill="#3b82f6" />
-                <circle cx="320" cy="90" r="3" fill="#3b82f6" />
-                <circle cx="400" cy="90" r="3" fill="#3b82f6" />
-              </svg>
-              <div className="absolute bottom-2 left-0 right-0 flex justify-between text-xs text-gray-500">
-                <span>Jan</span>
-                <span>Feb</span>
-                <span>Mar</span>
-                <span>Apr</span>
-                <span>May</span>
-              </div>
+            <div className="h-96">
+              {chartType === "Line Chart" ? (
+                <LineChartComponent />
+              ) : chartType === "Bar Chart" ? (
+                <BarChartComponent />
+              ) : chartType === "Area Chart" ? (
+                <AreaChartComponent />
+              ) : (
+                <LineChartComponent />
+              )}
             </div>
             <div className="mt-2 text-center text-sm text-gray-500">
               Monthly Revenue (2025)
@@ -314,47 +322,22 @@ export default function SalesReports() {
             <p className="text-sm text-gray-500">Distribution across fleet</p>
           </CardHeader>
           <CardContent>
-            <div className="h-64 bg-gray-100 rounded-lg flex items-center justify-center relative">
-              <svg viewBox="0 0 200 200" className="w-full h-full">
-                <path
-                  d="M100,100 L100,50 A50,50 0 0,1 150,100 Z"
-                  fill="#3b82f6"
-                />
-                <path
-                  d="M100,100 L150,100 A50,50 0 0,1 100,150 Z"
-                  fill="#10b981"
-                />
-                <path
-                  d="M100,100 L100,150 A50,50 0 0,1 50,100 Z"
-                  fill="#f59e0b"
-                />
-                <path
-                  d="M100,100 L50,100 A50,50 0 0,1 100,50 Z"
-                  fill="#ef4444"
-                />
-              </svg>
+            <div className="h-64">
+              <PieChartComponent />
             </div>
             <div className="mt-4 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                <span className="text-sm">Heavy Jets</span>
-                <span className="text-sm ml-auto">$58,450 (45.6%)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                <span className="text-sm">Midsize Jets</span>
-                <span className="text-sm ml-auto">$32,112 (25%)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                <span className="text-sm">Light Jets</span>
-                <span className="text-sm ml-auto">$25,690 (20%)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                <span className="text-sm">Turboprops</span>
-                <span className="text-sm ml-auto">$12,198 (9.5%)</span>
-              </div>
+              {aircraftTypeData.map((item, index) => (
+                <div key={item.name} className="flex items-center gap-2">
+                  <div
+                    className="w-3 h-3 rounded-full"
+                    style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                  ></div>
+                  <span className="text-sm">{item.name}</span>
+                  <span className="text-sm ml-auto">
+                    ${item.value.toLocaleString()} ({item.percentage}%)
+                  </span>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
