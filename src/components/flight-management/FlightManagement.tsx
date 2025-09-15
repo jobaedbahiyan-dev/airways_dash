@@ -11,6 +11,8 @@ import {
   Download,
   Plus,
   Users,
+  MapPin,
+  Plane,
 } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
 import { Input } from "../ui/input";
@@ -23,6 +25,13 @@ import {
 } from "../ui/select";
 import { Button } from "../ui/button";
 import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "../ui/sheet";
+import {
   Table,
   TableBody,
   TableCell,
@@ -32,6 +41,7 @@ import {
   TableRow,
 } from "../ui/table";
 import { Checkbox } from "../ui/checkbox";
+import { ScrollArea } from "../ui/scroll-area";
 
 // Mock data
 const flights = [
@@ -104,16 +114,18 @@ export default function FlightManagement() {
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [aircraftFilter, setAircraftFilter] = useState("All Aircraft");
   const [timeSort, setTimeSort] = useState("Ascending");
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [selectedFlight, setSelectedFlight] = useState<any>(null);
 
-  const handleSelectAll = (e: any) => {
-    if (e.target.checked) {
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
       setSelectedFlights(new Set(flights.map((f) => f.id)));
     } else {
       setSelectedFlights(new Set());
     }
   };
 
-  const handleSelectFlight = (id: any) => {
+  const handleSelectFlight = (id: string) => {
     const newSelected = new Set(selectedFlights);
     if (newSelected.has(id)) {
       newSelected.delete(id);
@@ -124,6 +136,56 @@ export default function FlightManagement() {
   };
 
   const isAnySelected = selectedFlights.size > 0;
+
+  // Filter and sort flights
+  const getFilteredAndSortedFlights = () => {
+    let filtered = flights;
+
+    // Apply search filter
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (flight) =>
+          flight.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          flight.departure.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          flight.arrival.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          flight.departureName
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          flight.arrivalName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          flight.aircraft.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Apply status filter
+    if (statusFilter !== "All Status") {
+      filtered = filtered.filter((flight) => flight.status === statusFilter);
+    }
+
+    // Apply aircraft filter
+    if (aircraftFilter !== "All Aircraft") {
+      filtered = filtered.filter(
+        (flight) => flight.aircraft === aircraftFilter
+      );
+    }
+
+    // Apply sorting
+    filtered.sort((a, b) => {
+      if (timeSort === "Ascending") {
+        return new Date(a.date).getTime() - new Date(b.date).getTime();
+      } else {
+        return new Date(b.date).getTime() - new Date(a.date).getTime();
+      }
+    });
+
+    return filtered;
+  };
+
+  const filteredFlights = getFilteredAndSortedFlights();
+
+  const handleViewFlight = (flight: any) => {
+    setSelectedFlight(flight);
+    setIsSheetOpen(true);
+  };
 
   return (
     <div className="space-y-6  min-h-screen">
@@ -138,11 +200,11 @@ export default function FlightManagement() {
           <Button
             disabled={!isAnySelected}
             variant="outline"
-            className="cursor-pointer"
+            className="cursor-pointer h-9"
           >
             <Download className="w-4 h-4 mr-1" /> Export to CSV / PDF
           </Button>
-          <Button className="cursor-pointer bg-primaryColor hover:bg-primaryColor/90">
+          <Button className="cursor-pointer bg-primaryColor hover:bg-primaryColor/90 h-9">
             <Plus className="w-4 h-4 mr-1" /> Add New Flight
           </Button>
         </div>
@@ -246,8 +308,18 @@ export default function FlightManagement() {
               <SelectItem value="Descending">Descending</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" className="px-3 py-1">
-            {/* <reset className="w-4 h-4 mr-1" /> */}
+          <Button
+            variant="outline"
+            size="sm"
+            className="px-3 py-1"
+            onClick={() => {
+              setSearchTerm("");
+              setDateRange("");
+              setStatusFilter("All Status");
+              setAircraftFilter("All Aircraft");
+              setTimeSort("Ascending");
+            }}
+          >
             Reset Filters
           </Button>
         </div>
@@ -261,8 +333,8 @@ export default function FlightManagement() {
               <TableHead className="w-4">
                 <Checkbox
                   checked={
-                    selectedFlights.size === flights.length &&
-                    flights.length > 0
+                    selectedFlights.size === filteredFlights.length &&
+                    filteredFlights.length > 0
                   }
                   onCheckedChange={handleSelectAll}
                 />
@@ -277,7 +349,7 @@ export default function FlightManagement() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {flights.map((flight) => (
+            {filteredFlights.map((flight) => (
               <TableRow key={flight.id}>
                 <TableCell>
                   <Checkbox
@@ -314,7 +386,12 @@ export default function FlightManagement() {
                   <StatusBadge status={flight.status} />
                 </TableCell>
                 <TableCell className="flex gap-1">
-                  <Button variant="outline" size="sm" className="gap-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1"
+                    onClick={() => handleViewFlight(flight)}
+                  >
                     <Eye className="w-4 h-4" /> View
                   </Button>
                   <Button variant="outline" size="sm" className="gap-1">
@@ -334,12 +411,140 @@ export default function FlightManagement() {
           <TableFooter>
             <TableRow>
               <TableCell colSpan={8} className="text-sm text-gray-500">
-                Showing 5 of 5 flights
+                Showing {filteredFlights.length} of {flights.length} flights
               </TableCell>
             </TableRow>
           </TableFooter>
         </Table>
       </div>
+
+      {/* Flight Details Sheet */}
+      <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+        <SheetContent side="right" className="w-[600px] sm:w-[700px] gap-0">
+          <SheetHeader className="">
+            <SheetTitle className="text-2xl font-bold">
+              Flight Details
+            </SheetTitle>
+            <SheetDescription>
+              {selectedFlight &&
+                `${selectedFlight.id} - ${selectedFlight.status}`}
+            </SheetDescription>
+          </SheetHeader>
+
+          {selectedFlight && (
+            <div className="space-y-6 px-5 pb-5">
+              {/* Flight Route */}
+              <div className="space-y-4 p-4 border rounded-lg shadow-sm">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-gray-600" /> Flight Route
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-gray-500">From</p>
+                    <p className="font-bold text-lg">
+                      {selectedFlight.departure}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      {selectedFlight.departureName}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">To</p>
+                    <p className="font-bold text-lg">
+                      {selectedFlight.arrival}
+                    </p>
+                    <p className="text-sm text-gray-600">
+                      {selectedFlight.arrivalName}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Schedule */}
+              <div className="space-y-4 p-4 border rounded-lg shadow-sm">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <Clock className="w-5 h-5 text-gray-600" /> Schedule
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-gray-500">Date</p>
+                    <p className="font-bold text-lg">{selectedFlight.date}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Time</p>
+                    <p className="font-bold text-lg">{selectedFlight.time}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Duration</p>
+                    <p className="font-bold text-lg">1h 30m</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Status</p>
+                    <div className="mt-1">
+                      <StatusBadge status={selectedFlight.status} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Aircraft & Crew */}
+              <div className="space-y-4 p-4 border rounded-lg shadow-sm">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <Plane className="w-5 h-5 text-gray-600" /> Aircraft & Crew
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-gray-500">Aircraft</p>
+                    <p className="font-bold text-lg">
+                      {selectedFlight.aircraft}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Passengers</p>
+                    <p className="font-bold text-lg">
+                      {selectedFlight.passengers} passengers
+                    </p>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="text-sm text-gray-500">Pilot</p>
+                    <p className="font-bold text-lg">Captain Robert Johnson</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Customer Information */}
+              <div className="space-y-4 p-4 border rounded-lg shadow-sm">
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <Users className="w-5 h-5 text-gray-600" /> Customer
+                  Information
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-gray-500">Customer</p>
+                    <p className="font-bold text-lg">Sarah Thompson</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Booking ID</p>
+                    <p className="font-bold text-lg">BKG-904586</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex justify-start gap-3 mt-6">
+                <Button className="gap-2">
+                  <Edit className="w-4 h-4" />
+                  Edit Flight
+                </Button>
+                <Button variant="outline" className="gap-2 ">
+                  <Download className="w-4 h-4" />
+                  Download Details
+                </Button>
+              </div>
+            </div>
+          )}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
