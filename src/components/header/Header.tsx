@@ -2,8 +2,6 @@ import { Bell, Search } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
-import { Select, SelectItem, SelectContent, SelectTrigger } from "../ui/select";
-import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
 
 // Define types
 interface User {
