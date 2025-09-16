@@ -2,6 +2,8 @@ import { Bell, Search } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
+import { Select, SelectItem, SelectContent, SelectTrigger } from "../ui/select";
+import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
 
 // Define types
 interface User {
@@ -22,7 +24,11 @@ export default function Header() {
       {/* Logo */}
       <div className="flex items-center gap-2">
         <div className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center">
-          <svg viewBox="0 0 24 24" className="w-5 h-5 text-white" fill="currentColor">
+          <svg
+            viewBox="0 0 24 24"
+            className="w-5 h-5 text-white"
+            fill="currentColor"
+          >
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
           </svg>
         </div>

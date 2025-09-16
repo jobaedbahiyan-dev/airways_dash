@@ -1,11 +1,12 @@
-import { ChangeEvent, KeyboardEvent, useState } from 'react';
+import { type ChangeEvent, type KeyboardEvent, useState } from "react";
 
-import { AlertCircle, Eye, EyeOff, Loader2, Plane } from 'lucide-react';
-import { Alert, AlertDescription } from '../../components/ui/alert';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
-import { Switch } from '../../components/ui/switch';
+import { AlertCircle, Eye, EyeOff, Loader2, Plane } from "lucide-react";
+import { Alert, AlertDescription } from "../../components/ui/alert";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import { Switch } from "../../components/ui/switch";
+import { useNavigate } from "react-router-dom";
 
 // Validation utilities
 const validateEmail = (email: string): boolean => {
@@ -36,9 +37,9 @@ interface TouchedFields {
 export default function NexflightLogin() {
   // Form state
   const [formData, setFormData] = useState<FormData>({
-    email: '',
-    password: '',
-    rememberMe: false
+    email: "",
+    password: "",
+    rememberMe: false,
   });
 
   // UI state
@@ -46,34 +47,37 @@ export default function NexflightLogin() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [touched, setTouched] = useState<TouchedFields>({});
-  const [submitError, setSubmitError] = useState<string>('');
-
+  const [submitError, setSubmitError] = useState<string>("");
+  const navigate = useNavigate();
   // Handle input changes
-  const handleInputChange = (field: keyof FormData, value: string | boolean) => {
-    setFormData(prev => ({
+  const handleInputChange = (
+    field: keyof FormData,
+    value: string | boolean
+  ) => {
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
 
     // Clear field error when user starts typing
-    if (errors[field]) {
-      setErrors(prev => ({
+    if (errors[field as keyof FormErrors]) {
+      setErrors((prev) => ({
         ...prev,
-        [field]: ''
+        [field]: "",
       }));
     }
 
     // Clear submit error
     if (submitError) {
-      setSubmitError('');
+      setSubmitError("");
     }
   };
 
   // Handle field blur for validation
   const handleBlur = (field: keyof FormData) => {
-    setTouched(prev => ({
+    setTouched((prev) => ({
       ...prev,
-      [field]: true
+      [field]: true,
     }));
 
     validateField(field, formData[field] as string);
@@ -81,30 +85,30 @@ export default function NexflightLogin() {
 
   // Validate individual field
   const validateField = (field: keyof FormData, value: string): boolean => {
-    let error = '';
+    let error = "";
 
     switch (field) {
-      case 'email':
+      case "email":
         if (!value) {
-          error = 'Email is required';
+          error = "Email is required";
         } else if (!validateEmail(value)) {
-          error = 'Please enter a valid email address';
+          error = "Please enter a valid email address";
         }
         break;
-      case 'password':
+      case "password":
         if (!value) {
-          error = 'Password is required';
+          error = "Password is required";
         } else if (!validatePassword(value)) {
-          error = 'Password must be at least 6 characters long';
+          error = "Password must be at least 6 characters long";
         }
         break;
       default:
         break;
     }
 
-    setErrors(prev => ({
+    setErrors((prev) => ({
       ...prev,
-      [field]: error
+      [field]: error,
     }));
 
     return !error;
@@ -112,12 +116,12 @@ export default function NexflightLogin() {
 
   // Validate entire form
   const validateForm = (): boolean => {
-    const emailValid = validateField('email', formData.email);
-    const passwordValid = validateField('password', formData.password);
+    const emailValid = validateField("email", formData.email);
+    const passwordValid = validateField("password", formData.password);
 
     setTouched({
       email: true,
-      password: true
+      password: true,
     });
 
     return emailValid && passwordValid;
@@ -130,22 +134,28 @@ export default function NexflightLogin() {
     }
 
     setIsLoading(true);
-    setSubmitError('');
+    setSubmitError("");
 
     try {
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
 
       // Simulate different responses for demo
-      if (formData.email === 'admin@nexflight.com' && formData.password === 'password123') {
-        console.log('Login successful:', formData);
+      if (
+        formData.email === "admin@nexflight.com" &&
+        formData.password === "password123"
+      ) {
+        console.log("Login successful:", formData);
         // In real app: redirect to dashboard
-        alert('Login successful! Redirecting to dashboard...');
+        alert("Login successful! Redirecting to dashboard...");
       } else {
-        throw new Error('Invalid email or password');
+        throw new Error("Invalid email or password");
       }
     } catch (error) {
-      setSubmitError((error as Error).message || 'An error occurred during login. Please try again.');
+      setSubmitError(
+        (error as Error).message ||
+          "An error occurred during login. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -153,7 +163,7 @@ export default function NexflightLogin() {
 
   // Handle Enter key press
   const handleKeyPress = (e: KeyboardEvent<HTMLInputElement>): void => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       handleSubmit();
     }
   };
@@ -171,7 +181,9 @@ export default function NexflightLogin() {
               NEX<span className="font-light">FLIGHT</span>
             </h1>
           </div>
-          <h2 className="text-xl font-semibold text-gray-700 mb-2">Admin Login</h2>
+          <h2 className="text-xl font-semibold text-gray-700 mb-2">
+            Admin Login
+          </h2>
           <p className="text-sm text-gray-500">Access your admin dashboard</p>
         </div>
 
@@ -190,7 +202,10 @@ export default function NexflightLogin() {
           <div className="space-y-6">
             {/* Email Field */}
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+              <Label
+                htmlFor="email"
+                className="text-sm font-medium text-gray-700"
+              >
                 Email Address
               </Label>
               <Input
@@ -198,13 +213,16 @@ export default function NexflightLogin() {
                 type="email"
                 placeholder="example@domain.com"
                 value={formData.email}
-                onChange={(e: ChangeEvent<HTMLInputElement>) => handleInputChange('email', e.target.value)}
-                onBlur={() => handleBlur('email')}
+                onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                  handleInputChange("email", e.target.value)
+                }
+                onBlur={() => handleBlur("email")}
                 onKeyPress={handleKeyPress}
-                className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.email && touched.email
-                  ? 'border-red-300 focus:ring-red-500'
-                  : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                  errors.email && touched.email
+                    ? "border-red-300 focus:ring-red-500"
+                    : "border-gray-300"
+                }`}
                 disabled={isLoading}
               />
               {errors.email && touched.email && (
@@ -217,7 +235,10 @@ export default function NexflightLogin() {
 
             {/* Password Field */}
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium text-gray-700">
+              <Label
+                htmlFor="password"
+                className="text-sm font-medium text-gray-700"
+              >
                 Password
               </Label>
               <div className="relative">
@@ -226,13 +247,16 @@ export default function NexflightLogin() {
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••"
                   value={formData.password}
-                  onChange={(e: ChangeEvent<HTMLInputElement>) => handleInputChange('password', e.target.value)}
-                  onBlur={() => handleBlur('password')}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) =>
+                    handleInputChange("password", e.target.value)
+                  }
+                  onBlur={() => handleBlur("password")}
                   onKeyPress={handleKeyPress}
-                  className={`w-full px-3 py-2 pr-12 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.password && touched.password
-                    ? 'border-red-300 focus:ring-red-500'
-                    : 'border-gray-300'
-                    }`}
+                  className={`w-full px-3 py-2 pr-12 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                    errors.password && touched.password
+                      ? "border-red-300 focus:ring-red-500"
+                      : "border-gray-300"
+                  }`}
                   disabled={isLoading}
                 />
                 <Button
@@ -265,7 +289,9 @@ export default function NexflightLogin() {
                 <Switch
                   id="remember"
                   checked={formData.rememberMe}
-                  onCheckedChange={(checked: boolean) => handleInputChange('rememberMe', checked)}
+                  onCheckedChange={(checked: boolean) =>
+                    handleInputChange("rememberMe", checked)
+                  }
                   disabled={isLoading}
                 />
                 <Label
@@ -279,6 +305,7 @@ export default function NexflightLogin() {
                 variant="link"
                 className="text-sm text-blue-600 hover:text-blue-800 p-0 h-auto font-normal"
                 disabled={isLoading}
+                onClick={() => navigate("/forgot-password")}
               >
                 Forgot Password?
               </Button>
@@ -296,7 +323,7 @@ export default function NexflightLogin() {
                   Signing in...
                 </div>
               ) : (
-                'Login'
+                "Login"
               )}
             </Button>
 
@@ -306,13 +333,13 @@ export default function NexflightLogin() {
                 variant="link"
                 className="text-sm text-gray-600 hover:text-gray-800 p-0 h-auto font-normal"
                 disabled={isLoading}
+                onClick={() => navigate("/sign-up")}
               >
                 Register (Admin-only)
               </Button>
             </div>
 
             {/* Demo Credentials */}
-
           </div>
         </div>
 

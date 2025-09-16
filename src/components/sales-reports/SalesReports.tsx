@@ -170,7 +170,7 @@ export default function SalesReports() {
   return (
     <div className="space-y-6  min-h-screen">
       <div>
-        <h1 className="text-3xl font-bold"> </h1>
+        <h1 className="text-3xl font-bold">Sales Reports</h1>
         <p className="text-muted-foreground">
           Track business performance and revenue metrics
         </p>

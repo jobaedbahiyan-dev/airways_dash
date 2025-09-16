@@ -1,55 +1,62 @@
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertCircle, ArrowLeft, CheckCircle, Loader2, Mail } from 'lucide-react';
-import { useState } from 'react';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
+import { Alert, AlertDescription } from "../../components/ui/alert";
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle,
+  Loader2,
+  Mail,
+} from "lucide-react";
+import { type KeyboardEvent, useState } from "react";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import { useNavigate } from "react-router-dom";
 
 // Validation utilities
-const validateEmail = (email) => {
+const validateEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 };
 
 export default function NexflightForgotPassword() {
   // Form state
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [touched, setTouched] = useState(false);
-
+  const navigate = useNavigate();
   // Handle email input change
-  const handleEmailChange = (value) => {
+  const handleEmailChange = (value: string) => {
     setEmail(value);
     if (error) {
-      setError('');
+      setError("");
     }
   };
 
   // Handle field blur for validation
-  const handleBlur = () => {
+  const handleBlur = (): void => {
     setTouched(true);
     if (email && !validateEmail(email)) {
-      setError('Please enter a valid email address');
+      setError("Please enter a valid email address");
     }
   };
 
   // Validate form
-  const validateForm = () => {
+  const validateForm = (): boolean => {
     if (!email) {
-      setError('Email address is required');
+      setError("Email address is required");
       return false;
     }
     if (!validateEmail(email)) {
-      setError('Please enter a valid email address');
+      setError("Please enter a valid email address");
       return false;
     }
     return true;
   };
 
   // Handle form submission
-  const handleSubmit = async () => {
+  const handleSubmit = async (): Promise<void> => {
     setTouched(true);
 
     if (!validateForm()) {
@@ -57,43 +64,49 @@ export default function NexflightForgotPassword() {
     }
 
     setIsLoading(true);
-    setError('');
+    setError("");
 
     try {
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise((resolve) => setTimeout(resolve, 2000));
 
       // Simulate checking if email exists
       const registeredEmails = [
-        'admin@nexflight.com',
-        'user@nexflight.com',
-        'manager@nexflight.com'
+        "admin@nexflight.com",
+        "user@nexflight.com",
+        "manager@nexflight.com",
       ];
 
       if (registeredEmails.includes(email.toLowerCase())) {
         setIsSubmitted(true);
       } else {
-        throw new Error('Must be a valid account registered in the system');
+        throw new Error("Must be a valid account registered in the system");
       }
     } catch (error) {
-      setError(error.message || 'An error occurred. Please try again.');
+      setError(
+        (error as Error).message || "An error occurred. Please try again."
+      );
+      setError(
+        (error as Error).message || "An error occurred. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
   // Handle Enter key press
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !isLoading && !isSubmitted) {
+  const handleKeyPress = (e: KeyboardEvent<HTMLInputElement>): void => {
+    if (e.key === "Enter" && !isLoading && !isSubmitted) {
       handleSubmit();
     }
   };
 
   // Handle back to login
-  const handleBackToLogin = () => {
-    console.log('Navigate back to login');
+  const handleBackToLogin = (): void => {
+    console.log("Navigate back to login");
     // In real app: router.push('/login')
-    alert('Redirecting to login page...');
+    navigate("/login");
+    alert("Redirecting to login page...");
   };
 
   if (isSubmitted) {
@@ -107,7 +120,9 @@ export default function NexflightForgotPassword() {
                 <CheckCircle className="h-12 w-12 text-green-600" />
               </div>
             </div>
-            <h2 className="text-xl font-semibold text-gray-700 mb-2">Check Your Email</h2>
+            <h2 className="text-xl font-semibold text-gray-700 mb-2">
+              Check Your Email
+            </h2>
             <p className="text-sm text-gray-500 mb-2">
               We've sent a password reset link to
             </p>
@@ -119,7 +134,8 @@ export default function NexflightForgotPassword() {
             <div className="space-y-6">
               <div className="bg-blue-50 p-4 rounded-lg">
                 <p className="text-sm text-blue-800">
-                  If you don't see the email in your inbox, please check your spam folder.
+                  If you don't see the email in your inbox, please check your
+                  spam folder.
                 </p>
               </div>
 
@@ -168,9 +184,12 @@ export default function NexflightForgotPassword() {
               <Mail className="h-12 w-12 text-blue-600" />
             </div>
           </div>
-          <h2 className="text-xl font-semibold text-gray-700 mb-2">Forgot Your Password?</h2>
+          <h2 className="text-xl font-semibold text-gray-700 mb-2">
+            Forgot Your Password?
+          </h2>
           <p className="text-sm text-gray-500">
-            Enter your email address and we'll send you a secure link to reset your password.
+            Enter your email address and we'll send you a secure link to reset
+            your password.
           </p>
         </div>
 
@@ -189,7 +208,10 @@ export default function NexflightForgotPassword() {
           <div className="space-y-6">
             {/* Email Field */}
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+              <Label
+                htmlFor="email"
+                className="text-sm font-medium text-gray-700"
+              >
                 Email Address
               </Label>
               <Input
@@ -200,10 +222,11 @@ export default function NexflightForgotPassword() {
                 onChange={(e) => handleEmailChange(e.target.value)}
                 onBlur={handleBlur}
                 onKeyPress={handleKeyPress}
-                className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${error && touched
-                  ? 'border-red-300 focus:ring-red-500'
-                  : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                  error && touched
+                    ? "border-red-300 focus:ring-red-500"
+                    : "border-gray-300"
+                }`}
                 disabled={isLoading}
               />
               <p className="text-xs text-gray-500">
@@ -223,7 +246,7 @@ export default function NexflightForgotPassword() {
                   Sending Reset Link...
                 </div>
               ) : (
-                'Send Reset Link'
+                "Send Reset Link"
               )}
             </Button>
 
@@ -239,8 +262,6 @@ export default function NexflightForgotPassword() {
                 Back to Login
               </Button>
             </div>
-
-
           </div>
         </div>
 
