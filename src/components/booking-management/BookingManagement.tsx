@@ -8,7 +8,7 @@ import {
   MoreVertical,
   Plus,
   Search,
-  XCircle
+  XCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../ui/button";
@@ -16,8 +16,22 @@ import { Calendar as ShadcnCalendar } from "../ui/calendar";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "../ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
 import { StatusBadge } from "./StatusBadge";
 
 // Mock data
@@ -90,7 +104,9 @@ const bookings = [
 ];
 
 export default function BookingManagement() {
-  const [selectedBookings, setSelectedBookings] = useState<Set<string>>(new Set());
+  const [selectedBookings, setSelectedBookings] = useState<Set<string>>(
+    new Set()
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [dateRange, setDateRange] = useState("");
@@ -98,13 +114,13 @@ export default function BookingManagement() {
   const [sortOrder, setSortOrder] = useState("Descending");
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false); // 👈 NEW: Control popover open state
 
-  // Helper to parse "Jan 1, 2024 - Jan 5, 2024" into [Date, Date]
-  function parseRange(rangeStr: string): [Date, Date] | undefined {
+  // Helper to parse "Jan 1, 2024 - Jan 5, 2024" into DateRange object
+  function parseRange(rangeStr: string): { from: Date; to: Date } | undefined {
     if (!rangeStr.includes(" - ")) return undefined;
     const [startStr, endStr] = rangeStr.split(" - ");
     const start = parse(startStr.trim(), "MMM d, yyyy", new Date());
     const end = parse(endStr.trim(), "MMM d, yyyy", new Date());
-    return [start, end];
+    return { from: start, to: end };
   }
 
   // Handle select all checkbox
@@ -128,27 +144,39 @@ export default function BookingManagement() {
   };
 
   // Determine if header checkbox is indeterminate or checked
-  const isAllSelected = selectedBookings.size === bookings.length && bookings.length > 0;
-  const isIndeterminate = selectedBookings.size > 0 && selectedBookings.size < bookings.length;
+  const isAllSelected =
+    selectedBookings.size === bookings.length && bookings.length > 0;
+  const isIndeterminate =
+    selectedBookings.size > 0 && selectedBookings.size < bookings.length;
 
   const isAnySelected = selectedBookings.size > 0;
 
   return (
     <div className="space-y-6  min-h-screen">
-      <div className='flex justify-between'>
+      <div className="flex justify-between">
         <div>
           <h1 className="text-3xl font-bold">Booking Management</h1>
-          <p className="text-muted-foreground">Manage all customer bookings and flight requests</p>
+          <p className="text-muted-foreground">
+            Manage all customer bookings and flight requests
+          </p>
         </div>
 
         <div className="flex justify-end gap-3 mt-4">
-          <Button variant="outline" disabled={!isAnySelected} className='cursor-pointer'>
+          <Button
+            variant="outline"
+            disabled={!isAnySelected}
+            className="cursor-pointer"
+          >
             <CheckCircle className="w-4 h-4 mr-1" /> Approve Selected
           </Button>
-          <Button variant="outline" disabled={!isAnySelected} className='cursor-pointer'>
+          <Button
+            variant="outline"
+            disabled={!isAnySelected}
+            className="cursor-pointer"
+          >
             <Download className="w-4 h-4 mr-1" /> Export Selected
           </Button>
-          <Button className='h-9 cursor-pointer bg-primaryColor'>
+          <Button className="h-9 cursor-pointer bg-primaryColor">
             <Plus className="w-4 h-4 mr-1" /> New Booking
           </Button>
         </div>
@@ -293,7 +321,11 @@ export default function BookingManagement() {
           </Select>
 
           {/* Reset Filters Button */}
-          <Button variant="outline" size="sm" className="px-3 py-1 h-9 focus:ring-0 focus:outline-none">
+          <Button
+            variant="outline"
+            size="sm"
+            className="px-3 py-1 h-9 focus:ring-0 focus:outline-none"
+          >
             Reset Filters
           </Button>
         </div>
@@ -307,7 +339,9 @@ export default function BookingManagement() {
               <TableHead className="w-4">
                 <Checkbox
                   checked={isAllSelected}
-                  onCheckedChange={(checked) => handleSelectAll(checked as boolean)}
+                  onCheckedChange={(checked) =>
+                    handleSelectAll(checked as boolean)
+                  }
                   indeterminate={isIndeterminate}
                 />
               </TableHead>
@@ -327,7 +361,7 @@ export default function BookingManagement() {
                 <TableCell>
                   <Checkbox
                     checked={selectedBookings.has(booking.id)}
-                    onCheckedChange={(checked) => handleSelectBooking(booking.id)}
+                    onCheckedChange={() => handleSelectBooking(booking.id)}
                   />
                 </TableCell>
                 <TableCell className="font-medium">{booking.id}</TableCell>
@@ -337,7 +371,9 @@ export default function BookingManagement() {
                 </TableCell>
                 <TableCell>
                   <div>{booking.route}</div>
-                  <div className="text-sm text-gray-500">{booking.aircraft}</div>
+                  <div className="text-sm text-gray-500">
+                    {booking.aircraft}
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div>{booking.date}</div>
@@ -345,18 +381,32 @@ export default function BookingManagement() {
                 </TableCell>
                 <TableCell>{booking.returnDate || "One-way"}</TableCell>
                 <TableCell>
-                  <StatusBadge status={booking.status} subStatus={booking.subStatus} />
+                  <StatusBadge
+                    status={booking.status}
+                    subStatus={booking.subStatus}
+                  />
                 </TableCell>
                 <TableCell>{booking.amount}</TableCell>
                 <TableCell className="flex gap-2">
-                  <Button variant="outline" size="sm" className="gap-1 cursor-pointer">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1 cursor-pointer"
+                  >
                     <Eye className="w-4 h-4" /> View
                   </Button>
-                  <Button variant="outline" size="sm" className="gap-1 cursor-pointer">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1 cursor-pointer"
+                  >
                     <MoreVertical className="w-4 h-4" />
                   </Button>
                   {booking.status === "Pending" && (
-                    <Button size="sm" className="gap-1 bg-primaryColor hover:bg-primaryColor text-white cursor-pointer">
+                    <Button
+                      size="sm"
+                      className="gap-1 bg-primaryColor hover:bg-primaryColor text-white cursor-pointer"
+                    >
                       <CheckCircle className="w-4 h-4" /> Approve
                     </Button>
                   )}
@@ -375,7 +425,6 @@ export default function BookingManagement() {
       </div>
 
       {/* Action Buttons */}
-
     </div>
   );
 }

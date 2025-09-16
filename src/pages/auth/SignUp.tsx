@@ -1,125 +1,166 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Info, Loader2, Plane } from 'lucide-react';
-import { Alert, AlertDescription } from '../../components/ui/alert';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Eye,
+  EyeOff,
+  Info,
+  Loader2,
+  Plane,
+} from "lucide-react";
+import { Alert, AlertDescription } from "../../components/ui/alert";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../components/ui/select";
+
+// Types
+interface FormData {
+  fullName: string;
+  email: string;
+  password: string;
+  role: string;
+}
+
+interface Errors {
+  fullName?: string;
+  email?: string;
+  password?: string;
+  role?: string;
+}
+
+interface Touched {
+  fullName?: boolean;
+  email?: boolean;
+  password?: boolean;
+  role?: boolean;
+}
 
 // Validation utilities
-const validateEmail = (email) => {
+const validateEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 };
 
-const validatePassword = (password) => {
+const validatePassword = (password: string) => {
   const hasMinLength = password.length >= 8;
   const hasCapital = /[A-Z]/.test(password);
   const hasDigit = /\d/.test(password);
-  return { hasMinLength, hasCapital, hasDigit, isValid: hasMinLength && hasCapital && hasDigit };
+  return {
+    hasMinLength,
+    hasCapital,
+    hasDigit,
+    isValid: hasMinLength && hasCapital && hasDigit,
+  };
 };
 
-const validateFullName = (name) => {
+const validateFullName = (name: string): boolean => {
   return name.trim().length >= 2 && /^[a-zA-Z\s]+$/.test(name.trim());
 };
 
 export default function SignUp() {
   // Form state
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    password: '',
-    role: ''
+  const [formData, setFormData] = useState<FormData>({
+    fullName: "",
+    email: "",
+    password: "",
+    role: "",
   });
 
   // UI state
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState({});
-  const [touched, setTouched] = useState({});
-  const [submitError, setSubmitError] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
+  const [touched, setTouched] = useState<Touched>({});
+  const [submitError, setSubmitError] = useState("");
 
   // Available roles
   const roles = [
-    { value: 'admin', label: 'Administrator' },
-    { value: 'manager', label: 'Manager' },
-    { value: 'operator', label: 'Operator' },
-    { value: 'viewer', label: 'Viewer' }
+    { value: "admin", label: "Administrator" },
+    { value: "manager", label: "Manager" },
+    { value: "operator", label: "Operator" },
+    { value: "viewer", label: "Viewer" },
   ];
 
   // Handle input changes
-  const handleInputChange = (field, value) => {
-    setFormData(prev => ({
+  const handleInputChange = (field: keyof FormData, value: string) => {
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
+      [field]: value,
     }));
 
     // Clear field error when user starts typing
     if (errors[field]) {
-      setErrors(prev => ({
+      setErrors((prev) => ({
         ...prev,
-        [field]: ''
+        [field]: "",
       }));
     }
 
     // Clear submit error
     if (submitError) {
-      setSubmitError('');
+      setSubmitError("");
     }
   };
 
   // Handle field blur for validation
-  const handleBlur = (field) => {
-    setTouched(prev => ({
+  const handleBlur = (field: keyof FormData) => {
+    setTouched((prev) => ({
       ...prev,
-      [field]: true
+      [field]: true,
     }));
 
     validateField(field, formData[field]);
   };
 
   // Validate individual field
-  const validateField = (field, value) => {
-    let error = '';
+  const validateField = (field: keyof FormData, value: string) => {
+    let error = "";
 
     switch (field) {
-      case 'fullName':
+      case "fullName":
         if (!value) {
-          error = 'Full name is required';
+          error = "Full name is required";
         } else if (!validateFullName(value)) {
-          error = 'Please enter a valid full name (letters and spaces only)';
+          error = "Please enter a valid full name (letters and spaces only)";
         }
         break;
-      case 'email':
+      case "email":
         if (!value) {
-          error = 'Email address is required';
+          error = "Email address is required";
         } else if (!validateEmail(value)) {
-          error = 'Must be unique and valid email address';
+          error = "Must be unique and valid email address";
         }
         break;
-      case 'password':
+      case "password":
         if (!value) {
-          error = 'Password is required';
+          error = "Password is required";
         } else {
           const validation = validatePassword(value);
           if (!validation.isValid) {
-            error = 'Password must meet all requirements';
+            error = "Password must meet all requirements";
           }
         }
         break;
-      case 'role':
+      case "role":
         if (!value) {
-          error = 'Role selection is required';
+          error = "Role selection is required";
         }
         break;
       default:
         break;
     }
 
-    setErrors(prev => ({
+    setErrors((prev) => ({
       ...prev,
-      [field]: error
+      [field]: error,
     }));
 
     return !error;
@@ -127,16 +168,16 @@ export default function SignUp() {
 
   // Validate entire form
   const validateForm = () => {
-    const fullNameValid = validateField('fullName', formData.fullName);
-    const emailValid = validateField('email', formData.email);
-    const passwordValid = validateField('password', formData.password);
-    const roleValid = validateField('role', formData.role);
+    const fullNameValid = validateField("fullName", formData.fullName);
+    const emailValid = validateField("email", formData.email);
+    const passwordValid = validateField("password", formData.password);
+    const roleValid = validateField("role", formData.role);
 
     setTouched({
       fullName: true,
       email: true,
       password: true,
-      role: true
+      role: true,
     });
 
     return fullNameValid && emailValid && passwordValid && roleValid;
@@ -149,35 +190,36 @@ export default function SignUp() {
     }
 
     setIsLoading(true);
-    setSubmitError('');
+    setSubmitError("");
 
     try {
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2500));
+      await new Promise((resolve) => setTimeout(resolve, 2500));
 
       // Simulate email uniqueness check
-      const existingEmails = [
-        'admin@nexflight.com',
-        'existing@nexflight.com'
-      ];
+      const existingEmails = ["admin@nexflight.com", "existing@nexflight.com"];
 
       if (existingEmails.includes(formData.email.toLowerCase())) {
-        throw new Error('This email address is already registered in the system');
+        throw new Error(
+          "This email address is already registered in the system"
+        );
       }
 
-      console.log('Registration successful:', formData);
-      alert('Registration successful! User account has been created.');
+      console.log("Registration successful:", formData);
+      alert("Registration successful! User account has been created.");
 
       // Reset form
       setFormData({
-        fullName: '',
-        email: '',
-        password: '',
-        role: ''
+        fullName: "",
+        email: "",
+        password: "",
+        role: "",
       });
       setTouched({});
     } catch (error) {
-      setSubmitError(error.message || 'Registration failed. Please try again.');
+      setSubmitError(
+        (error as Error).message || "Registration failed. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -185,19 +227,19 @@ export default function SignUp() {
 
   // Handle cancel
   const handleCancel = () => {
-    console.log('Cancel registration');
-    alert('Returning to admin dashboard...');
+    console.log("Cancel registration");
+    alert("Returning to admin dashboard...");
   };
 
   // Handle back to admin dashboard
   const handleBackToDashboard = () => {
-    console.log('Navigate back to admin dashboard');
-    alert('Returning to admin dashboard...');
+    console.log("Navigate back to admin dashboard");
+    alert("Returning to admin dashboard...");
   };
 
   // Handle Enter key press
-  const handleKeyPress = (e) => {
-    if (e.key === 'Enter' && !isLoading) {
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !isLoading) {
       handleRegister();
     }
   };
@@ -218,8 +260,12 @@ export default function SignUp() {
               NEX<span className="font-light">FLIGHT</span>
             </h1>
           </div>
-          <h2 className="text-xl font-semibold text-gray-700 mb-2">Admin User Registration</h2>
-          <p className="text-sm text-gray-500">Create new system users for your team</p>
+          <h2 className="text-xl font-semibold text-gray-700 mb-2">
+            Admin User Registration
+          </h2>
+          <p className="text-sm text-gray-500">
+            Create new system users for your team
+          </p>
         </div>
 
         {/* Registration Form */}
@@ -237,7 +283,10 @@ export default function SignUp() {
           <div className="space-y-6">
             {/* Full Name Field */}
             <div className="space-y-2">
-              <Label htmlFor="fullName" className="text-sm font-medium text-gray-700">
+              <Label
+                htmlFor="fullName"
+                className="text-sm font-medium text-gray-700"
+              >
                 Full Name <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -245,13 +294,14 @@ export default function SignUp() {
                 type="text"
                 placeholder="John Doe"
                 value={formData.fullName}
-                onChange={(e) => handleInputChange('fullName', e.target.value)}
-                onBlur={() => handleBlur('fullName')}
+                onChange={(e) => handleInputChange("fullName", e.target.value)}
+                onBlur={() => handleBlur("fullName")}
                 onKeyPress={handleKeyPress}
-                className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.fullName && touched.fullName
-                  ? 'border-red-300 focus:ring-red-500'
-                  : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                  errors.fullName && touched.fullName
+                    ? "border-red-300 focus:ring-red-500"
+                    : "border-gray-300"
+                }`}
                 disabled={isLoading}
               />
               {errors.fullName && touched.fullName && (
@@ -264,7 +314,10 @@ export default function SignUp() {
 
             {/* Email Field */}
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+              <Label
+                htmlFor="email"
+                className="text-sm font-medium text-gray-700"
+              >
                 Email Address <span className="text-red-500">*</span>
               </Label>
               <Input
@@ -272,16 +325,19 @@ export default function SignUp() {
                 type="email"
                 placeholder="johndoe@email.com"
                 value={formData.email}
-                onChange={(e) => handleInputChange('email', e.target.value)}
-                onBlur={() => handleBlur('email')}
+                onChange={(e) => handleInputChange("email", e.target.value)}
+                onBlur={() => handleBlur("email")}
                 onKeyPress={handleKeyPress}
-                className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.email && touched.email
-                  ? 'border-red-300 focus:ring-red-500'
-                  : 'border-gray-300'
-                  }`}
+                className={`w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                  errors.email && touched.email
+                    ? "border-red-300 focus:ring-red-500"
+                    : "border-gray-300"
+                }`}
                 disabled={isLoading}
               />
-              <p className="text-xs text-gray-500">Must be unique and valid email address</p>
+              <p className="text-xs text-gray-500">
+                Must be unique and valid email address
+              </p>
               {errors.email && touched.email && (
                 <p className="text-sm text-red-600 flex items-center">
                   <AlertCircle className="h-4 w-4 mr-1" />
@@ -292,7 +348,10 @@ export default function SignUp() {
 
             {/* Password Field */}
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium text-gray-700">
+              <Label
+                htmlFor="password"
+                className="text-sm font-medium text-gray-700"
+              >
                 Password <span className="text-red-500">*</span>
               </Label>
               <div className="relative">
@@ -301,13 +360,16 @@ export default function SignUp() {
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={formData.password}
-                  onChange={(e) => handleInputChange('password', e.target.value)}
-                  onBlur={() => handleBlur('password')}
+                  onChange={(e) =>
+                    handleInputChange("password", e.target.value)
+                  }
+                  onBlur={() => handleBlur("password")}
                   onKeyPress={handleKeyPress}
-                  className={`w-full px-3 py-2 pr-12 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${errors.password && touched.password
-                    ? 'border-red-300 focus:ring-red-500'
-                    : 'border-gray-300'
-                    }`}
+                  className={`w-full px-3 py-2 pr-12 border rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                    errors.password && touched.password
+                      ? "border-red-300 focus:ring-red-500"
+                      : "border-gray-300"
+                  }`}
                   disabled={isLoading}
                 />
                 <Button
@@ -330,18 +392,44 @@ export default function SignUp() {
               {/* Password Requirements */}
               {formData.password && (
                 <div className="mt-2 p-3 bg-gray-50 rounded-md">
-                  <p className="text-xs text-gray-600 mb-2">Password requirements:</p>
+                  <p className="text-xs text-gray-600 mb-2">
+                    Password requirements:
+                  </p>
                   <div className="space-y-1">
-                    <div className={`text-xs flex items-center ${passwordValidation.hasMinLength ? 'text-green-600' : 'text-red-600'}`}>
-                      <span className="mr-2">{passwordValidation.hasMinLength ? '✓' : '×'}</span>
+                    <div
+                      className={`text-xs flex items-center ${
+                        passwordValidation.hasMinLength
+                          ? "text-green-600"
+                          : "text-red-600"
+                      }`}
+                    >
+                      <span className="mr-2">
+                        {passwordValidation.hasMinLength ? "✓" : "×"}
+                      </span>
                       Minimum 8 characters
                     </div>
-                    <div className={`text-xs flex items-center ${passwordValidation.hasCapital ? 'text-green-600' : 'text-red-600'}`}>
-                      <span className="mr-2">{passwordValidation.hasCapital ? '✓' : '×'}</span>
+                    <div
+                      className={`text-xs flex items-center ${
+                        passwordValidation.hasCapital
+                          ? "text-green-600"
+                          : "text-red-600"
+                      }`}
+                    >
+                      <span className="mr-2">
+                        {passwordValidation.hasCapital ? "✓" : "×"}
+                      </span>
                       1 capital letter
                     </div>
-                    <div className={`text-xs flex items-center ${passwordValidation.hasDigit ? 'text-green-600' : 'text-red-600'}`}>
-                      <span className="mr-2">{passwordValidation.hasDigit ? '✓' : '×'}</span>
+                    <div
+                      className={`text-xs flex items-center ${
+                        passwordValidation.hasDigit
+                          ? "text-green-600"
+                          : "text-red-600"
+                      }`}
+                    >
+                      <span className="mr-2">
+                        {passwordValidation.hasDigit ? "✓" : "×"}
+                      </span>
                       1 digit
                     </div>
                   </div>
@@ -349,7 +437,9 @@ export default function SignUp() {
               )}
 
               {!formData.password && (
-                <p className="text-xs text-gray-500">Minimum 8 characters, 1 capital letter, 1 digit</p>
+                <p className="text-xs text-gray-500">
+                  Minimum 8 characters, 1 capital letter, 1 digit
+                </p>
               )}
 
               {errors.password && touched.password && (
@@ -362,19 +452,25 @@ export default function SignUp() {
 
             {/* Role Field */}
             <div className="space-y-2">
-              <Label htmlFor="role" className="text-sm font-medium text-gray-700 flex items-center">
+              <Label
+                htmlFor="role"
+                className="text-sm font-medium text-gray-700 flex items-center"
+              >
                 Role <span className="text-red-500 ml-1">*</span>
                 <Info className="h-4 w-4 ml-2 text-gray-400" />
               </Label>
               <Select
                 value={formData.role}
-                onValueChange={(value) => handleInputChange('role', value)}
+                onValueChange={(value) => handleInputChange("role", value)}
                 disabled={isLoading}
               >
-                <SelectTrigger className={`w-full ${errors.role && touched.role
-                  ? 'border-red-300 focus:ring-red-500'
-                  : 'border-gray-300'
-                  }`}>
+                <SelectTrigger
+                  className={`w-full ${
+                    errors.role && touched.role
+                      ? "border-red-300 focus:ring-red-500"
+                      : "border-gray-300"
+                  }`}
+                >
                   <SelectValue placeholder="Select Role" />
                 </SelectTrigger>
                 <SelectContent>
@@ -406,7 +502,7 @@ export default function SignUp() {
                     Registering...
                   </div>
                 ) : (
-                  'Register'
+                  "Register"
                 )}
               </Button>
 

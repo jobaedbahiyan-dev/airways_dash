@@ -327,13 +327,13 @@ export default function Overview() {
                   />
                   <Tooltip
                     formatter={(value: number) => [`$${value}`, "Revenue"]}
-                    backgroundColor="#1B365D"
-                    borderColor="#E5E7EB"
                     contentStyle={{
+                      backgroundColor: "#ffffff",
+                      border: "1px solid #f1f5f9",
                       borderRadius: "8px",
-                      border: "1px solid #E5E7EB",
                       boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
                     }}
+                    cursor={false}
                   />
                   <Bar
                     dataKey="revenue"

@@ -86,31 +86,13 @@ const logs: Log[] = [
 ];
 
 export default function Notifications() {
-  const [selectedAlerts, setSelectedAlerts] = useState<Set<string>>(new Set());
+  // Note: selectedAlerts state removed as selection functionality is not currently implemented
   const [searchTerm, setSearchTerm] = useState("");
   const [alertType, setAlertType] = useState("All");
   const [priority, setPriority] = useState("All");
   const [status, setStatus] = useState("All");
 
-  const handleSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) {
-      setSelectedAlerts(new Set(alerts.map((a) => a.id)));
-    } else {
-      setSelectedAlerts(new Set());
-    }
-  };
-
-  const handleSelectAlert = (id: string) => {
-    const newSelected = new Set(selectedAlerts);
-    if (newSelected.has(id)) {
-      newSelected.delete(id);
-    } else {
-      newSelected.add(id);
-    }
-    setSelectedAlerts(newSelected);
-  };
-
-  const isAnySelected = selectedAlerts.size > 0;
+  // Note: Selection functionality can be implemented later if needed
 
   return (
     <div className="space-y-6  min-h-screen">
