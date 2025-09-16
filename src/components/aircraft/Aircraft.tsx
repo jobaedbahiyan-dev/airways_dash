@@ -41,6 +41,7 @@ import {
 } from "../ui/table";
 import { Checkbox } from "../ui/checkbox";
 import { ScrollArea } from "../ui/scroll-area";
+import { useNavigate } from "react-router-dom";
 
 // Mock data for aircraft
 const aircraft = [
@@ -104,7 +105,7 @@ export default function Aircraft() {
   const [regionFilter, setRegionFilter] = useState("All Regions");
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [selectedAircraftData, setSelectedAircraftData] = useState<any>(null);
-
+  const navigate = useNavigate();
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
       setSelectedAircraft(new Set(aircraft.map((a) => a.id)));
@@ -196,7 +197,10 @@ export default function Aircraft() {
           <Button variant="outline" className="cursor-pointer h-9">
             <Hammer className="w-4 h-4 mr-1" /> Manage Listings
           </Button>
-          <Button className="cursor-pointer bg-primaryColor hover:bg-primaryColor/90 h-9">
+          <Button
+            className="cursor-pointer bg-primaryColor hover:bg-primaryColor/90 h-9"
+            onClick={() => navigate("/add-new-aircraft")}
+          >
             <Plus className="w-4 h-4 mr-1" /> Add New Aircraft
           </Button>
         </div>
@@ -374,6 +378,14 @@ export default function Aircraft() {
                     onClick={() => handleViewAircraft(aircraft)}
                   >
                     <Eye className="w-4 h-4" /> View
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1"
+                    onClick={() => navigate("/view-aircraft-submission")}
+                  >
+                    <Eye className="w-4 h-4" /> Review
                   </Button>
                   {aircraft.status === "Pending Approval" && (
                     <Button
