@@ -62,7 +62,7 @@ function AddNewAircraft() {
   };
 
   return (
-    <div className="min-h-screen p-6 space-y-6">
+    <div className="min-h-screen  space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Create New Aircraft</h1>
         <p className="text-muted-foreground">
