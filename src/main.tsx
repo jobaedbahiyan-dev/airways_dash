@@ -19,6 +19,7 @@ import Login from "./pages/auth/Login";
 import SignUp from "./pages/auth/SignUp";
 import Overview from "./pages/dashboard/Overview";
 import Fleet from "./components/fleet/Fleet";
+import ViewAirCraftSubmission from "./components/view-aircraft-submission/ViewAirCraftSubmission";
 
 const rootElement = document.getElementById("root") as HTMLElement;
 
@@ -48,6 +49,10 @@ ReactDOM.createRoot(rootElement).render(
         <Route path="report" element={<SalesReports />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="settings" element={<AdminSettings />} />
+        <Route
+          path="view-aircraft-submission"
+          element={<ViewAirCraftSubmission />}
+        />
       </Route>
     </Routes>
   </BrowserRouter>
