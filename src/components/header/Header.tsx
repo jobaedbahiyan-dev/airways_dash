@@ -21,16 +21,7 @@ export default function Header() {
     <header className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
       {/* Logo */}
       <div className="flex items-center gap-2">
-        <div className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center">
-          <svg
-            viewBox="0 0 24 24"
-            className="w-5 h-5 text-white"
-            fill="currentColor"
-          >
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-          </svg>
-        </div>
-        <span className="text-xl font-bold text-gray-800">NEXFLIGHT</span>
+        <img src="/logo.png" alt="Logo" className="w-full h-8 p-1" />
       </div>
 
       {/* Search Bar */}

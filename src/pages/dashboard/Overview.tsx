@@ -105,22 +105,22 @@ export default function Overview() {
     {
       message: "New booking request from Carla Rivera",
       time: "2 minutes ago",
-      priority: "high",
+      priority: "High",
     },
     {
       message: "Payment received for booking #RK-2024-156",
       time: "14 minutes ago",
-      priority: "normal",
+      priority: "Normal",
     },
     {
       message: "New customer registration: James Carter",
       time: "1 hour ago",
-      priority: "normal",
+      priority: "Normal",
     },
     {
       message: "Aircraft maintenance due for N125AB",
       time: "2 hours ago",
-      priority: "high",
+      priority: "High",
     },
   ];
 
@@ -472,7 +472,7 @@ export default function Overview() {
                   </div>
                   <Badge
                     className={`text-xs ${
-                      activity.priority === "high"
+                      activity.priority === "High"
                         ? "bg-red-100 text-red-800"
                         : "bg-blue-100 text-blue-800"
                     }`}
